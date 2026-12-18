@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Skyline Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Skylines"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#2f8f6b">
+<style>
+:root{--bg:#f3f1ec;--ink:#1f2a33;--mute:#5c6a74;--panel:#ffffffd9;--line:#cfd6db;--gap:#d98b86;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141c22;--ink:#e8eef2;--mute:#9fb0bb;--panel:#1d2830e6;--line:#34444f;--gap:#8f4a47}}
+:root[data-theme="dark"]{--bg:#141c22;--ink:#e8eef2;--mute:#9fb0bb;--panel:#1d2830e6;--line:#34444f;--gap:#8f4a47}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+header{padding:16px 20px 4px}
+h1{margin:0;font-size:1.5rem;font-weight:800;letter-spacing:-.01em}
+header p{margin:4px 0 0;color:var(--mute);max-width:62ch;line-height:1.45}
+#stage{position:relative;flex:1;min-height:420px;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+canvas{display:block;width:100%;height:100%}
+.lab.lft{transform:translate(-100%,-50%)}
+.lab{position:absolute;pointer-events:none;font-size:.78rem;font-weight:700;color:var(--mute);transform:translate(-50%,-50%);white-space:nowrap}
+.panel{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;backdrop-filter:blur(6px)}
+#info{left:12px;bottom:12px;max-width:min(340px,calc(100% - 24px));min-height:64px}
+#info b{display:block;margin-bottom:2px}
+#info span{color:var(--mute);font-size:.88rem}
+#ctl{right:12px;top:12px;display:flex;flex-direction:column;gap:8px;font-size:.86rem}
+#ctl button{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+#ctl label{display:flex;gap:6px;align-items:center;cursor:pointer}
+#ctl input[type=range]{width:110px}
+#legend{right:12px;bottom:12px;font-size:.84rem;display:flex;flex-direction:column;gap:4px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+@media (max-width:640px){#legend{display:none}h1{font-size:1.25rem}}
+[hidden]{display:none!important}
+#ctl button,#ed button,#info button{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+#ctl button:disabled{opacity:.45;cursor:default}
+#ed{right:12px;top:12px;width:min(320px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;display:flex;flex-direction:column;gap:8px}
+#ed .fld{display:flex;flex-direction:column;gap:3px;font-size:.84rem;color:var(--mute)}
+#ed input,#ed select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+#ed .row{display:flex;gap:8px;flex-wrap:wrap}
+#ed .err{color:#c9574f;font-size:.84rem}
+#toast{left:12px;top:12px;max-width:min(420px,calc(100% - 200px));font-size:.88rem}
+
+header{padding:8px 10px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line)}
+#tabs,#bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+header button,#ed button,#info button{font:inherit;font-size:.86rem;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+#tabs button.on{background:#2f8f6b;color:#fff;border-color:#2f8f6b;font-weight:700}
+#ed textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:70px;resize:vertical}
+#stage{min-height:0}
+</style></head><body>
+<header><div id="tabs"></div><div id="bar">
+<button id="add">Add block</button><button id="undo">Undo</button><button id="imp">Import Excel</button><button id="exp">Export Excel</button><button id="bak">Backup</button><button id="res">Restore</button><button id="set">Tab settings</button>
+<input type="file" id="f1" accept=".xlsx,.xls" hidden><input type="file" id="f2" accept=".json" hidden></div></header>
+<div id="stage">
+<div class="panel" id="ctl"><label><input type="radio" name="m" value="status" checked> Colour by status</label><label><input type="radio" name="m" value="col"> Colour by column</label><label>Zoom <input type="range" id="zoom" min="8" max="40" value="22"></label></div>
+<div class="panel" id="info"></div><div class="panel" id="legend"></div>
+<div class="panel" id="ed" hidden></div><div class="panel" id="toast" hidden></div></div>
+<script src="lib/three.min.js"></script><script src="lib/xlsx.full.min.js"></script><script src="app.js"></script>
+</body></html>
